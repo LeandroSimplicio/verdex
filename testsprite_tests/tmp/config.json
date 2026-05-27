@@ -1,0 +1,10 @@
+{
+  "status": "init",
+  "type": "frontend",
+  "scope": "codebase",
+  "apiKey": "sk-user-VP7tp2wiGZV6cFeHMEkuGHrcvw1tOLHZuMLclCEn44TlM2n1AuB8TSwyhI51L8Oa6Q2ZRWReuIl3BSAbpcwUHUj_zG_r7WxcbGqRbxol03yyGxUWgHuG5d2bI128cn1c0ns",
+  "localEndpoint": "http://localhost:3000/",
+  "loginUser": "leandro.simpliciio@gmail.com",
+  "loginPassword": "123456",
+  "serverPort": 62039
+}

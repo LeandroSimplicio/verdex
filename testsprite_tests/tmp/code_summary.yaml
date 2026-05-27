@@ -1,0 +1,194 @@
+version: "2"
+type: frontend
+tech_stack:
+  - TypeScript
+  - Next.js 16.2.6
+  - React 19.2.4
+  - Tailwind CSS v4
+  - InsForge SDK (auth)
+  - OpenAI SDK (OpenRouter)
+  - Spline (3D)
+routes:
+  - path: /
+    file: app/page.tsx
+    auth_required: false
+    description: Hero landing page with animated energy counter and Spline 3D background
+  - path: /about
+    file: app/about/page.tsx
+    auth_required: false
+    description: Company mission, vision, and architecture pillars
+  - path: /features
+    file: app/features/page.tsx
+    auth_required: false
+    description: Product capabilities grid with feature cards and mock telemetry console
+  - path: /impact
+    file: app/impact/page.tsx
+    auth_required: false
+    description: Environmental impact stats, SVG chart, and scope breakdown
+  - path: /impacts
+    file: app/impacts/page.tsx
+    auth_required: false
+    description: Duplicate alias re-exporting /impact
+  - path: /resources
+    file: app/resources/page.tsx
+    auth_required: false
+    description: Knowledge hub with search bar, category tabs, and resource cards
+  - path: /sign-in
+    file: app/sign-in/page.tsx
+    auth_required: false
+    description: Login form with email/password and OAuth buttons
+  - path: /sign-up
+    file: app/sign-up/page.tsx
+    auth_required: false
+    description: Two-step registration with form and OTP verification
+  - path: /dashboard
+    file: app/dashboard/page.tsx
+    auth_required: true
+    description: Protected dashboard with metric cards and activity feed
+  - path: /auth/callback
+    file: app/auth/callback/route.ts
+    auth_required: false
+    description: OAuth callback handler exchanging code for tokens
+  - path: /api/chat
+    file: app/api/chat/route.ts
+    auth_required: false
+    description: POST endpoint proxying messages to OpenRouter GPT-4o
+features:
+  - name: Authentication System
+    description: Complete auth flow with email/password sign-up/sign-in, OTP email verification, OAuth via Google and GitHub, session persistence, and logout
+    files:
+      - app/sign-in/page.tsx
+      - app/sign-up/page.tsx
+      - app/auth/callback/route.ts
+      - app/auth/actions.ts
+      - lib/auth-context.tsx
+      - lib/providers.tsx
+      - lib/insforge.ts
+      - lib/insforge-server.ts
+    entry_route: /sign-in
+    user_interactions:
+      - Fill email and password on sign-in form and click Entrar
+      - Click Google or GitHub OAuth buttons to trigger redirect
+      - On sign-up: fill name, email, password and click Criar Conta
+      - Enter 6-digit OTP code received via email on verify step
+      - Click Reenviar to resend verification code
+      - Click Sair (logout) button in navbar
+      - Click Ir para Login link on access-denied state
+    api_calls:
+      - method: POST
+        endpoint: insforge.auth.signInWithPassword
+      - method: POST
+        endpoint: insforge.auth.signUp
+      - method: POST
+        endpoint: insforge.auth.signInWithOAuth
+      - method: POST
+        endpoint: insforge.auth.verifyEmail
+      - method: GET
+        endpoint: insforge.auth.getCurrentUser
+      - method: POST
+        endpoint: insforge.auth.resendVerificationEmail
+      - method: POST
+        endpoint: insforge.auth.signOut
+      - method: GET
+        endpoint: /auth/callback
+    auth_required: false
+  - name: AI Chat Assistant
+    description: Floating chat button on all pages opening a modal that lets users ask questions to GPT-4o via OpenRouter
+    files:
+      - components/AgentButton.tsx
+      - components/ChatModal.tsx
+      - app/api/chat/route.ts
+    entry_route: /
+    user_interactions:
+      - Click floating Agent button (bottom-right) to open chat modal
+      - Type message in text input and press Enter or click send button
+      - View AI response rendered as chat bubble
+      - See typing indicator while waiting for response
+      - Close modal via X button, Escape key, or clicking backdrop
+    api_calls:
+      - method: POST
+        endpoint: /api/chat
+    auth_required: false
+  - name: Hero Landing Page
+    description: Animated hero with Spline 3D background, animated energy counter, SVG arc gauge, and interactive category tags
+    files:
+      - app/page.tsx
+    entry_route: /
+    user_interactions:
+      - Watch animated counter auto-play on load
+      - Click category tag pills to toggle active state
+      - View 3D parallax gauge card with animated arc
+    api_calls: []
+    auth_required: false
+  - name: Protected Dashboard
+    description: Post-login dashboard showing welcome message, metric stat cards, and recent activity feed
+    files:
+      - app/dashboard/page.tsx
+    entry_route: /dashboard
+    user_interactions:
+      - View personalized welcome with user name and email
+      - View metric stat cards (carbon offset, energy saved, audit score, active proxies)
+      - View recent activity feed with timestamps
+      - If not authenticated: see Access Denied panel with Ir para Login link
+    api_calls:
+      - method: GET
+        endpoint: insforge.auth.getCurrentUser
+    auth_required: true
+  - name: Navigation System
+    description: Responsive top navbar with dynamic auth-aware links and buttons
+    files:
+      - components/Navbar.tsx
+    entry_route: /
+    user_interactions:
+      - Click nav links: Sobre, Funcionalidades, Impactos, Recursos
+      - Click Verdex logo to navigate home
+      - When logged out: click Entrar or Cadastrar
+      - When logged in: click Painel or Sair
+    api_calls:
+      - method: POST
+        endpoint: insforge.auth.signOut
+    auth_required: false
+  - name: Resources Hub
+    description: Knowledge library with search filtering, category tabs, and static resource cards
+    files:
+      - app/resources/page.tsx
+    entry_route: /resources
+    user_interactions:
+      - Type in search bar for real-time filtering
+      - Click category tab buttons to filter by category
+      - Click Acessar Documento button on resource cards
+      - View empty state when no resources match query
+    api_calls: []
+    auth_required: false
+  - name: Impact Metrics Page
+    description: Environmental impact overview with stat cards, animated SVG line chart, and scope breakdown
+    files:
+      - app/impact/page.tsx
+      - app/impacts/page.tsx
+    entry_route: /impact
+    user_interactions:
+      - View static impact metric cards
+      - View animated SVG line chart with gradient fill
+      - View 3 scope breakdown glass-panel cards
+      - Click Baixar Relatorio de Impacto button
+    api_calls: []
+    auth_required: false
+known_limitations:
+  - issue: All dashboard and impact metrics are static mock data with no backend integration
+    location: app/dashboard/page.tsx, app/impact/page.tsx
+    impact: No real data persistence; users see fake values
+  - issue: No rate limiting or authentication on /api/chat
+    location: app/api/chat/route.ts
+    impact: Anyone can call endpoint, incurring OpenRouter API costs
+  - issue: Duplicate route /impacts is an alias of /impact
+    location: app/impacts/page.tsx
+    impact: Causes duplicate content and SEO confusion
+  - issue: CTA buttons have no onClick handlers across multiple pages
+    location: app/page.tsx, app/about/page.tsx, app/features/page.tsx, app/impact/page.tsx, app/resources/page.tsx
+    impact: Marketing CTAs are decorative; clicking does nothing
+  - issue: No error boundaries or loading states
+    location: app/
+    impact: Unhandled errors may crash pages; no loading UI while JS loads
+  - issue: No test files found
+    location: project root
+    impact: No automated test coverage
