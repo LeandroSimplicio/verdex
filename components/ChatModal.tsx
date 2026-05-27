@@ -99,18 +99,18 @@ export default function ChatModal({ isOpen, onClose }: ChatModalProps) {
           className="fixed inset-0 z-40 transition-opacity duration-300"
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
         </div>
       )}
 
       <div
-        className={`fixed bottom-24 right-6 z-50 w-full max-w-md h-[70vh] rounded-2xl overflow-hidden transition-all duration-300 ease-out ${
+        className={`fixed bottom-4 right-4 md:bottom-24 md:right-6 z-50 w-[calc(100vw-2rem)] md:w-full max-w-md max-h-[75vh] md:h-[70vh] rounded-2xl overflow-hidden transition-all duration-300 ease-out ${
           isOpen
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-4 scale-95 pointer-events-none"
         }`}
       >
-        <div className="relative flex flex-col h-full glass-panel rounded-2xl border border-white/10">
+        <div className="relative flex flex-col h-full bg-[#06040e]/95 backdrop-blur-xl rounded-2xl border border-white/10">
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center overflow-hidden">
